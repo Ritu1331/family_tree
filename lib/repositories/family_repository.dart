@@ -364,19 +364,43 @@ class FamilyRepository {
         await txn.delete(DatabaseConstants.tableSpouseLinks);
         await txn.delete(DatabaseConstants.tableMembers);
 
+        // Two-pass insert avoids foreign-key ordering issues regardless of member order.
         for (final member in members) {
           final updated = savedPhotoPaths.containsKey(member.id)
               ? member.copyWith(photoPath: savedPhotoPaths[member.id])
               : member.copyWith(clearPhotoPath: true);
+          final baseRow = updated
+              .copyWith(clearFatherId: true, clearMotherId: true)
+              .toDbMap();
           await txn.insert(
             DatabaseConstants.tableMembers,
-            updated.toDbMap(),
+            baseRow,
             conflictAlgorithm: ConflictAlgorithm.abort,
           );
         }
 
         final validIds = {for (final m in members) m.id};
         for (final member in members) {
+          final safeFather =
+              member.fatherId != null && validIds.contains(member.fatherId)
+                  ? member.fatherId
+                  : null;
+          final safeMother =
+              member.motherId != null && validIds.contains(member.motherId)
+                  ? member.motherId
+                  : null;
+          if (safeFather != null || safeMother != null) {
+            await txn.update(
+              DatabaseConstants.tableMembers,
+              {
+                DatabaseConstants.colFatherId: safeFather,
+                DatabaseConstants.colMotherId: safeMother,
+              },
+              where: '${DatabaseConstants.colId} = ?',
+              whereArgs: [member.id],
+            );
+          }
+
           for (final spouseId in member.spouseIds.toSet()) {
             if (!validIds.contains(spouseId) || spouseId == member.id) {
               continue;
@@ -447,28 +471,37 @@ class FamilyRepository {
           final updated = savedPhotoPaths.containsKey(member.id)
               ? member.copyWith(photoPath: savedPhotoPaths[member.id])
               : member.copyWith(clearPhotoPath: true);
-          final safeFather =
-              updated.fatherId != null && allKnownIds.contains(updated.fatherId)
-                  ? updated.fatherId
-                  : null;
-          final safeMother =
-              updated.motherId != null && allKnownIds.contains(updated.motherId)
-                  ? updated.motherId
-                  : null;
-          final sanitized = updated.copyWith(
-            fatherId: safeFather,
-            clearFatherId: safeFather == null,
-            motherId: safeMother,
-            clearMotherId: safeMother == null,
-          );
+          final baseRow = updated
+              .copyWith(clearFatherId: true, clearMotherId: true)
+              .toDbMap();
           await txn.insert(
             DatabaseConstants.tableMembers,
-            sanitized.toDbMap(),
+            baseRow,
             conflictAlgorithm: ConflictAlgorithm.abort,
           );
         }
 
         for (final member in newMembers) {
+          final safeFather =
+              member.fatherId != null && allKnownIds.contains(member.fatherId)
+                  ? member.fatherId
+                  : null;
+          final safeMother =
+              member.motherId != null && allKnownIds.contains(member.motherId)
+                  ? member.motherId
+                  : null;
+          if (safeFather != null || safeMother != null) {
+            await txn.update(
+              DatabaseConstants.tableMembers,
+              {
+                DatabaseConstants.colFatherId: safeFather,
+                DatabaseConstants.colMotherId: safeMother,
+              },
+              where: '${DatabaseConstants.colId} = ?',
+              whereArgs: [member.id],
+            );
+          }
+
           for (final spouseId in member.spouseIds.toSet()) {
             if (!allKnownIds.contains(spouseId) || spouseId == member.id) {
               continue;

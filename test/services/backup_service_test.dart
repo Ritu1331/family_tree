@@ -72,7 +72,6 @@ void main() {
       gender: Gender.male,
       dateOfBirth: DateTime(1968, 3, 14),
       photoPath: storedPhotoPath,
-      spouseIds: const ['m-1'],
       createdAt: now,
       updatedAt: now,
     );
@@ -86,7 +85,7 @@ void main() {
     );
     final child = Member(
       id: 'c-1',
-      fullName: 'Zain Hassan',
+      fullName: 'Aarav Hassan',
       gender: Gender.male,
       fatherId: 'f-1',
       motherId: 'm-1',
