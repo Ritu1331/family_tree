@@ -1,0 +1,42 @@
+name: my_family
+description: MyFamily – Offline Family Tree. A completely offline Android application for building, viewing, backing up, and exporting family trees.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management
+  provider: ^6.1.2
+
+  # Local persistence & file storage
+  sqflite: ^2.3.3+1
+  path_provider: ^2.1.4
+  path: ^1.9.0
+
+  # Identifiers & formatting
+  uuid: ^4.5.1
+  intl: ^0.19.0
+
+  # Media, PDF & offline backup/restore (used across incremental stages)
+  image_picker: ^1.1.2
+  pdf: ^3.11.1
+  printing: ^5.13.3
+  archive: ^3.6.1
+  file_picker: ^8.1.2
+  share_plus: ^10.0.2
+
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  sqflite_common_ffi: ^2.3.3
+
+flutter:
+  uses-material-design: true

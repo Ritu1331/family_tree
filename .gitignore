@@ -1,0 +1,81 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code related
+.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+
+# Android related
+**/android/**/gradle-wrapper.jar
+**/android/.gradle
+**/android/captures/
+**/android/gradlew
+**/android/gradlew.bat
+**/android/local.properties
+**/android/**/GeneratedPluginRegistrant.java
+**/android/key.properties
+*.jks
+*.keystore
+
+# Temporary & coverage files
+*.tmp
+*.temp
+*.bak
+~$*
+coverage/
+build/
+
+# Local SQLite databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Personal family data, exported backups, PDFs, and photos
+member_photos/
+backups/
+*.zip
+*.pdf
+*.jpg
+*.jpeg
+*.png
+*.webp
+!android/**/res/**/*.png
+!android/**/res/**/*.webp
+family_backup*.json
+
+# Secrets & environment configuration
+.env
+.env.*
+*.pem
+*.key
+*.p12
+secrets.*
+google-services.json
+GoogleService-Info.plist
