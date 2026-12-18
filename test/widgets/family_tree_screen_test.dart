@@ -7,6 +7,8 @@ import 'package:my_family/models/relationship.dart';
 import 'package:my_family/providers/family_provider.dart';
 import 'package:my_family/repositories/family_repository.dart';
 import 'package:my_family/utils/generation_calculator.dart';
+import 'package:my_family/widgets/quick_action_card.dart';
+import 'package:my_family/widgets/tree_member_card.dart';
 
 class _TreeTestRepository extends FamilyRepository {
   _TreeTestRepository(this._items);
@@ -117,7 +119,16 @@ void main() {
     await tester.pumpAndSettle();
 
     // Open Tree tab via Home quick action "View Family Tree".
-    await tester.tap(find.text('View Family Tree'));
+    final treeQuickAction =
+        find.widgetWithText(QuickActionCard, 'View Family Tree');
+    await tester.scrollUntilVisible(
+      treeQuickAction,
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(treeQuickAction);
+    await tester.pumpAndSettle();
+    await tester.tap(treeQuickAction);
     await tester.pumpAndSettle();
 
     // Traditional mode is active by default.
@@ -144,7 +155,7 @@ void main() {
     expect(find.text('Zara Khan'), findsOneWidget);
 
     // Tapping a card opens the Member Profile screen.
-    await tester.tap(find.text('Tariq Khan'));
+    await tester.tap(find.widgetWithText(TreeMemberCard, 'Tariq Khan'));
     await tester.pumpAndSettle();
     expect(find.text('Member Profile'), findsOneWidget);
   });

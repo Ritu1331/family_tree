@@ -344,10 +344,10 @@ class _InteractiveTreeViewState extends State<InteractiveTreeView> {
     required List<Member> children,
   }) {
     const cardW = 168.0;
-    const cardH = 112.0;
+    const cardH = 104.0;
     const hGap = 24.0;
-    const vGap = 72.0;
-    const pad = 40.0;
+    const vGap = 54.0;
+    const pad = 24.0;
 
     const parentsRowCount = 2; // Father + Mother slots
     final centerRowCount = 1 + spouses.length;
