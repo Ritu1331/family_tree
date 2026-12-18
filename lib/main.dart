@@ -25,7 +25,9 @@ class MyFamilyApp extends StatelessWidget {
     return ChangeNotifierProvider<FamilyProvider>(
       create: (_) {
         final provider = providerOverride ?? FamilyProvider();
-        provider.loadFamilyData();
+        if (!provider.hasLoaded) {
+          provider.loadFamilyData();
+        }
         return provider;
       },
       child: MaterialApp(

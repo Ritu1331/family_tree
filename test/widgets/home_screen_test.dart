@@ -39,18 +39,24 @@ void main() {
 
   testWidgets('Home dashboard displays live SQLite counts and quick actions',
       (tester) async {
-    final now = DateTime.utc(2026, 2, 1);
-    await repository.saveMember(
-      Member(
-        id: 'root-1',
-        fullName: 'Ibrahim Khan',
-        gender: Gender.male,
-        createdAt: now,
-        updatedAt: now,
-      ),
-    );
-
     final provider = FamilyProvider(repository: repository);
+
+    // sqflite_common_ffi communicates with a real worker isolate, so database
+    // calls must run in tester.runAsync rather than FakeAsync.
+    await tester.runAsync(() async {
+      final now = DateTime.utc(2026, 2, 1);
+      await repository.saveMember(
+        Member(
+          id: 'root-1',
+          fullName: 'Ibrahim Khan',
+          gender: Gender.male,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      await provider.loadFamilyData();
+    });
+
     await tester.pumpWidget(MyFamilyApp(providerOverride: provider));
     await tester.pumpAndSettle();
 
@@ -63,10 +69,21 @@ void main() {
     expect(find.text('Export'), findsOneWidget);
     expect(find.text('Import'), findsOneWidget);
     expect(find.text('PDF'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Ibrahim Khan'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Ibrahim Khan'), findsOneWidget);
 
     // Tap Settings in bottom navigation bar.
-    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Settings'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Offline App Settings'), findsOneWidget);
   });
