@@ -6,6 +6,7 @@ import '../providers/family_provider.dart';
 import '../utils/app_constants.dart';
 import '../utils/app_theme.dart';
 import '../widgets/empty_state_view.dart';
+import '../widgets/member_avatar.dart';
 import '../widgets/quick_action_card.dart';
 import '../widgets/stat_card.dart';
 
@@ -15,6 +16,7 @@ class HomeScreen extends StatelessWidget {
     super.key,
     required this.onNavigateTab,
     required this.onAddMemberTap,
+    required this.onMemberTap,
     required this.onExportTap,
     required this.onImportTap,
     required this.onPdfTap,
@@ -22,6 +24,7 @@ class HomeScreen extends StatelessWidget {
 
   final ValueChanged<int> onNavigateTab;
   final VoidCallback onAddMemberTap;
+  final ValueChanged<Member> onMemberTap;
   final VoidCallback onExportTap;
   final VoidCallback onImportTap;
   final VoidCallback onPdfTap;
@@ -160,7 +163,7 @@ class HomeScreen extends StatelessWidget {
                         else
                           _RecentMembersCard(
                             members: members.take(4).toList(),
-                            onOpenMembers: () => onNavigateTab(1),
+                            onMemberTap: onMemberTap,
                           ),
                       ],
                     ),
@@ -368,11 +371,11 @@ class _StatsSection extends StatelessWidget {
 class _RecentMembersCard extends StatelessWidget {
   const _RecentMembersCard({
     required this.members,
-    required this.onOpenMembers,
+    required this.onMemberTap,
   });
 
   final List<Member> members;
-  final VoidCallback onOpenMembers;
+  final ValueChanged<Member> onMemberTap;
 
   @override
   Widget build(BuildContext context) {
@@ -381,15 +384,8 @@ class _RecentMembersCard extends StatelessWidget {
         children: [
           for (var i = 0; i < members.length; i++) ...[
             ListTile(
-              onTap: onOpenMembers,
-              leading: CircleAvatar(
-                backgroundColor: AppTheme.softGreenTint,
-                foregroundColor: AppTheme.primaryGreen,
-                child: Text(
-                  members[i].initials,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
+              onTap: () => onMemberTap(members[i]),
+              leading: MemberAvatar(member: members[i], radius: 20),
               title: Text(
                 members[i].fullName,
                 style: const TextStyle(fontWeight: FontWeight.w600),

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:sqflite/sqflite.dart';
 
 import '../database/database_constants.dart';
@@ -236,13 +238,31 @@ class FamilyRepository {
     // Attach newly selected children using the appropriate parent slot.
     final isMotherSlot = parent.gender == Gender.female;
     for (final childId in targetChildIds) {
+      final rows = await txn.query(
+        DatabaseConstants.tableMembers,
+        columns: [
+          DatabaseConstants.colFatherId,
+          DatabaseConstants.colMotherId,
+        ],
+        where: '${DatabaseConstants.colId} = ?',
+        whereArgs: [childId],
+        limit: 1,
+      );
+      if (rows.isEmpty) continue;
+
       final updates = <String, Object?>{
         DatabaseConstants.colUpdatedAt: nowIso,
       };
       if (isMotherSlot) {
         updates[DatabaseConstants.colMotherId] = parent.id;
+        if (rows.first[DatabaseConstants.colFatherId] == parent.id) {
+          updates[DatabaseConstants.colFatherId] = null;
+        }
       } else {
         updates[DatabaseConstants.colFatherId] = parent.id;
+        if (rows.first[DatabaseConstants.colMotherId] == parent.id) {
+          updates[DatabaseConstants.colMotherId] = null;
+        }
       }
       await txn.update(
         DatabaseConstants.tableMembers,
@@ -315,5 +335,21 @@ class FamilyRepository {
       await txn.delete(DatabaseConstants.tableMembers);
     });
     await _photoStorage.clearAllPhotos();
+  }
+
+  /// Copies [sourceFile] into app-managed local photo storage for [memberId].
+  Future<String> saveMemberPhoto({
+    required String memberId,
+    required File sourceFile,
+  }) {
+    return _photoStorage.saveMemberPhoto(
+      memberId: memberId,
+      sourceFile: sourceFile,
+    );
+  }
+
+  /// Deletes a local member photo file if present.
+  Future<void> deletePhotoAtPath(String? photoPath) {
+    return _photoStorage.deletePhotoAtPath(photoPath);
   }
 }

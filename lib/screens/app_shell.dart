@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../models/member.dart';
+import 'add_edit_member_screen.dart';
 import 'home_screen.dart';
+import 'member_profile_screen.dart';
+import 'members_screen.dart';
 import 'stage_placeholder_screen.dart';
 
 /// Root navigation shell with a bottom navigation bar across the 4 primary
@@ -19,6 +23,20 @@ class _AppShellState extends State<AppShell> {
     setState(() {
       _currentIndex = index;
     });
+  }
+
+  Future<void> _openAddMember() async {
+    await Navigator.of(context).push<Member>(
+      MaterialPageRoute(builder: (_) => const AddEditMemberScreen()),
+    );
+  }
+
+  void _openMemberProfile(Member member) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MemberProfileScreen(memberId: member.id),
+      ),
+    );
   }
 
   void _showStageInfoDialog({
@@ -45,11 +63,8 @@ class _AppShellState extends State<AppShell> {
     final pages = <Widget>[
       HomeScreen(
         onNavigateTab: _selectTab,
-        onAddMemberTap: () => _showStageInfoDialog(
-          featureTitle: 'Add Family Member',
-          details:
-              'The SQLite database, photo storage service, and relationship validator are ready. The Add/Edit Member form and Member Directory will be added in Stage 2.',
-        ),
+        onAddMemberTap: _openAddMember,
+        onMemberTap: _openMemberProfile,
         onExportTap: () => _showStageInfoDialog(
           featureTitle: 'Export Backup ZIP',
           details:
@@ -66,14 +81,7 @@ class _AppShellState extends State<AppShell> {
               'Multi-page PDF generation with the visual family tree, member portraits, and relationships will be implemented in the PDF Export stage.',
         ),
       ),
-      StagePlaceholderScreen(
-        title: 'Family Members',
-        icon: Icons.groups_rounded,
-        headline: 'Member Directory Ready for Stage 2',
-        description:
-            'The local SQLite schema, transactional repository, and photo storage foundation are wired up. Searchable member profiles and add/edit forms come next.',
-        onReturnHome: () => _selectTab(0),
-      ),
+      const MembersScreen(),
       StagePlaceholderScreen(
         title: 'Family Tree',
         icon: Icons.account_tree_rounded,

@@ -10,6 +10,7 @@ class EmptyStateView extends StatelessWidget {
     required this.title,
     required this.message,
     this.actionLabel,
+    this.actionIcon = Icons.person_add_alt_1_rounded,
     this.onAction,
   });
 
@@ -17,6 +18,7 @@ class EmptyStateView extends StatelessWidget {
   final String title;
   final String message;
   final String? actionLabel;
+  final IconData actionIcon;
   final VoidCallback? onAction;
 
   @override
@@ -58,7 +60,7 @@ class EmptyStateView extends StatelessWidget {
               const SizedBox(height: AppTheme.spacingMd),
               ElevatedButton.icon(
                 onPressed: onAction,
-                icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+                icon: Icon(actionIcon, size: 18),
                 label: Text(actionLabel!),
               ),
             ],

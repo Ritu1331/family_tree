@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/family_stats.dart';
@@ -92,5 +94,19 @@ class FamilyProvider extends ChangeNotifier {
       notifyListeners();
       rethrow;
     }
+  }
+
+  Future<String> saveMemberPhoto({
+    required String memberId,
+    required File sourceFile,
+  }) {
+    return _repository.saveMemberPhoto(
+      memberId: memberId,
+      sourceFile: sourceFile,
+    );
+  }
+
+  Future<void> deletePhotoAtPath(String? photoPath) {
+    return _repository.deletePhotoAtPath(photoPath);
   }
 }
