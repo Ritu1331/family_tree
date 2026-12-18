@@ -337,6 +337,171 @@ class FamilyRepository {
     await _photoStorage.clearAllPhotos();
   }
 
+  /// Replaces all existing SQLite records and local photos atomically with
+  /// a validated backup set.
+  Future<void> replaceAllWithBackup({
+    required List<Member> members,
+    required Map<String, List<int>> photoBytesByMemberId,
+    Map<String, String> photoExtensionsByMemberId = const {},
+  }) async {
+    final db = await _dbHelper.database;
+    await _photoStorage.clearAllPhotos();
+
+    final savedPhotoPaths = <String, String>{};
+    for (final entry in photoBytesByMemberId.entries) {
+      if (entry.value.isEmpty) continue;
+      final savedPath = await _photoStorage.savePhotoBytes(
+        memberId: entry.key,
+        bytes: entry.value,
+        extension: photoExtensionsByMemberId[entry.key] ?? '.jpg',
+      );
+      savedPhotoPaths[entry.key] = savedPath;
+    }
+
+    final nowIso = DateTime.now().toUtc().toIso8601String();
+    try {
+      await db.transaction((txn) async {
+        await txn.delete(DatabaseConstants.tableSpouseLinks);
+        await txn.delete(DatabaseConstants.tableMembers);
+
+        for (final member in members) {
+          final updated = savedPhotoPaths.containsKey(member.id)
+              ? member.copyWith(photoPath: savedPhotoPaths[member.id])
+              : member.copyWith(clearPhotoPath: true);
+          await txn.insert(
+            DatabaseConstants.tableMembers,
+            updated.toDbMap(),
+            conflictAlgorithm: ConflictAlgorithm.abort,
+          );
+        }
+
+        final validIds = {for (final m in members) m.id};
+        for (final member in members) {
+          for (final spouseId in member.spouseIds.toSet()) {
+            if (!validIds.contains(spouseId) || spouseId == member.id) {
+              continue;
+            }
+            await txn.insert(
+              DatabaseConstants.tableSpouseLinks,
+              {
+                DatabaseConstants.colMemberId: member.id,
+                DatabaseConstants.colSpouseId: spouseId,
+                DatabaseConstants.colCreatedAt: nowIso,
+              },
+              conflictAlgorithm: ConflictAlgorithm.ignore,
+            );
+            await txn.insert(
+              DatabaseConstants.tableSpouseLinks,
+              {
+                DatabaseConstants.colMemberId: spouseId,
+                DatabaseConstants.colSpouseId: member.id,
+                DatabaseConstants.colCreatedAt: nowIso,
+              },
+              conflictAlgorithm: ConflictAlgorithm.ignore,
+            );
+          }
+        }
+      });
+    } catch (e) {
+      await _photoStorage.clearAllPhotos();
+      rethrow;
+    }
+  }
+
+  /// Inserts non-duplicate [newMembers] into the existing local database inside
+  /// a single SQLite transaction, preserving existing local records.
+  Future<void> mergeBackupMembers({
+    required List<Member> newMembers,
+    required Map<String, List<int>> photoBytesByMemberId,
+    Map<String, String> photoExtensionsByMemberId = const {},
+  }) async {
+    if (newMembers.isEmpty) return;
+
+    final savedPhotoPaths = <String, String>{};
+    for (final member in newMembers) {
+      final bytes = photoBytesByMemberId[member.id];
+      if (bytes != null && bytes.isNotEmpty) {
+        savedPhotoPaths[member.id] = await _photoStorage.savePhotoBytes(
+          memberId: member.id,
+          bytes: bytes,
+          extension: photoExtensionsByMemberId[member.id] ?? '.jpg',
+        );
+      }
+    }
+
+    final db = await _dbHelper.database;
+    final nowIso = DateTime.now().toUtc().toIso8601String();
+
+    try {
+      await db.transaction((txn) async {
+        final existingRows = await txn.query(
+          DatabaseConstants.tableMembers,
+          columns: [DatabaseConstants.colId],
+        );
+        final allKnownIds = {
+          for (final row in existingRows) row[DatabaseConstants.colId] as String,
+          for (final member in newMembers) member.id,
+        };
+
+        for (final member in newMembers) {
+          final updated = savedPhotoPaths.containsKey(member.id)
+              ? member.copyWith(photoPath: savedPhotoPaths[member.id])
+              : member.copyWith(clearPhotoPath: true);
+          final safeFather =
+              updated.fatherId != null && allKnownIds.contains(updated.fatherId)
+                  ? updated.fatherId
+                  : null;
+          final safeMother =
+              updated.motherId != null && allKnownIds.contains(updated.motherId)
+                  ? updated.motherId
+                  : null;
+          final sanitized = updated.copyWith(
+            fatherId: safeFather,
+            clearFatherId: safeFather == null,
+            motherId: safeMother,
+            clearMotherId: safeMother == null,
+          );
+          await txn.insert(
+            DatabaseConstants.tableMembers,
+            sanitized.toDbMap(),
+            conflictAlgorithm: ConflictAlgorithm.abort,
+          );
+        }
+
+        for (final member in newMembers) {
+          for (final spouseId in member.spouseIds.toSet()) {
+            if (!allKnownIds.contains(spouseId) || spouseId == member.id) {
+              continue;
+            }
+            await txn.insert(
+              DatabaseConstants.tableSpouseLinks,
+              {
+                DatabaseConstants.colMemberId: member.id,
+                DatabaseConstants.colSpouseId: spouseId,
+                DatabaseConstants.colCreatedAt: nowIso,
+              },
+              conflictAlgorithm: ConflictAlgorithm.ignore,
+            );
+            await txn.insert(
+              DatabaseConstants.tableSpouseLinks,
+              {
+                DatabaseConstants.colMemberId: spouseId,
+                DatabaseConstants.colSpouseId: member.id,
+                DatabaseConstants.colCreatedAt: nowIso,
+              },
+              conflictAlgorithm: ConflictAlgorithm.ignore,
+            );
+          }
+        }
+      });
+    } catch (e) {
+      for (final path in savedPhotoPaths.values) {
+        await _photoStorage.deletePhotoAtPath(path);
+      }
+      rethrow;
+    }
+  }
+
   /// Copies [sourceFile] into app-managed local photo storage for [memberId].
   Future<String> saveMemberPhoto({
     required String memberId,

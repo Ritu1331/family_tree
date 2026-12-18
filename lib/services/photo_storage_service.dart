@@ -45,6 +45,27 @@ class PhotoStorageService {
     return copied.path;
   }
 
+  /// Writes raw image [bytes] into app-managed photo storage for [memberId].
+  Future<String> savePhotoBytes({
+    required String memberId,
+    required List<int> bytes,
+    String extension = '.jpg',
+  }) async {
+    final photosDir = await getPhotosDirectory();
+    final lower = extension.toLowerCase();
+    final safeExt =
+        (lower == '.png' || lower == '.webp' || lower == '.jpeg' || lower == '.jpg')
+            ? lower
+            : '.jpg';
+    final fileName = '${memberId}_${DateTime.now().millisecondsSinceEpoch}$safeExt';
+    final destinationPath = p.join(photosDir.path, fileName);
+
+    await deleteMemberPhotosByPrefix(memberId);
+    final file = File(destinationPath);
+    await file.writeAsBytes(bytes, flush: true);
+    return file.path;
+  }
+
   /// Deletes a photo at [photoPath] if it exists inside app storage.
   Future<void> deletePhotoAtPath(String? photoPath) async {
     if (photoPath == null || photoPath.trim().isEmpty) return;

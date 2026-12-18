@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/member.dart';
 import 'add_edit_member_screen.dart';
+import 'backup_restore_screen.dart';
 import 'family_tree_screen.dart';
 import 'home_screen.dart';
 import 'member_profile_screen.dart';
@@ -49,21 +50,10 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  void _showStageInfoDialog({
-    required String featureTitle,
-    required String details,
-  }) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(featureTitle),
-        content: Text(details),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('OK'),
-          ),
-        ],
+  void _openBackupRestore() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const BackupRestoreScreen(),
       ),
     );
   }
@@ -75,32 +65,16 @@ class _AppShellState extends State<AppShell> {
         onNavigateTab: _selectTab,
         onAddMemberTap: _openAddMember,
         onMemberTap: _openMemberProfile,
-        onExportTap: () => _showStageInfoDialog(
-          featureTitle: 'Export Backup ZIP',
-          details:
-              'Offline ZIP + JSON backup export (including all member photos) will be implemented in Stage 5.',
-        ),
-        onImportTap: () => _showStageInfoDialog(
-          featureTitle: 'Import Backup ZIP',
-          details:
-              'Offline ZIP validation, duplicate protection, and restore confirmation will be implemented in Stage 5.',
-        ),
+        onExportTap: _openBackupRestore,
+        onImportTap: _openBackupRestore,
         onPdfTap: _openPdfExport,
       ),
       const MembersScreen(),
       FamilyTreeScreen(onAddMemberTap: _openAddMember),
       SettingsScreen(
         onExportPdf: _openPdfExport,
-        onExportBackup: () => _showStageInfoDialog(
-          featureTitle: 'Export Backup ZIP',
-          details:
-              'Offline ZIP + JSON backup export (including all member photos) will be implemented in Stage 5.',
-        ),
-        onImportBackup: () => _showStageInfoDialog(
-          featureTitle: 'Import Backup ZIP',
-          details:
-              'Offline ZIP validation, duplicate protection, and restore confirmation will be implemented in Stage 5.',
-        ),
+        onExportBackup: _openBackupRestore,
+        onImportBackup: _openBackupRestore,
       ),
     ];
 
