@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/member.dart';
 import 'add_edit_member_screen.dart';
+import 'family_tree_screen.dart';
 import 'home_screen.dart';
 import 'member_profile_screen.dart';
 import 'members_screen.dart';
@@ -82,14 +83,7 @@ class _AppShellState extends State<AppShell> {
         ),
       ),
       const MembersScreen(),
-      StagePlaceholderScreen(
-        title: 'Family Tree',
-        icon: Icons.account_tree_rounded,
-        headline: 'Tree Visualizations Ready for Stage 3',
-        description:
-            'Traditional multi-generation and interactive zoom/pan family tree views will render directly from the local SQLite relationship graph.',
-        onReturnHome: () => _selectTab(0),
-      ),
+      FamilyTreeScreen(onAddMemberTap: _openAddMember),
       StagePlaceholderScreen(
         title: 'Settings',
         icon: Icons.settings_outlined,
