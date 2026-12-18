@@ -33,7 +33,7 @@ class DatabaseHelper {
     final String dbPath;
 
     if (_databasePathOverride != null) {
-      dbPath = _databasePathOverride!;
+      dbPath = _databasePathOverride;
     } else {
       final basePath = await factory.getDatabasesPath();
       dbPath = p.join(basePath, AppConstants.databaseName);
