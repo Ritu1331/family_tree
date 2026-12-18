@@ -6,7 +6,8 @@ import 'family_tree_screen.dart';
 import 'home_screen.dart';
 import 'member_profile_screen.dart';
 import 'members_screen.dart';
-import 'stage_placeholder_screen.dart';
+import 'pdf_export_screen.dart';
+import 'settings_screen.dart';
 
 /// Root navigation shell with a bottom navigation bar across the 4 primary
 /// sections: Home, Members, Family Tree, and Settings.
@@ -40,6 +41,14 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  void _openPdfExport() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const PdfExportScreen(),
+      ),
+    );
+  }
+
   void _showStageInfoDialog({
     required String featureTitle,
     required String details,
@@ -69,29 +78,29 @@ class _AppShellState extends State<AppShell> {
         onExportTap: () => _showStageInfoDialog(
           featureTitle: 'Export Backup ZIP',
           details:
-              'Offline ZIP + JSON backup export (including all member photos) will be implemented in the Backup & Restore stage.',
+              'Offline ZIP + JSON backup export (including all member photos) will be implemented in Stage 5.',
         ),
         onImportTap: () => _showStageInfoDialog(
           featureTitle: 'Import Backup ZIP',
           details:
-              'Offline ZIP validation, duplicate protection, and restore confirmation will be implemented in the Backup & Restore stage.',
+              'Offline ZIP validation, duplicate protection, and restore confirmation will be implemented in Stage 5.',
         ),
-        onPdfTap: () => _showStageInfoDialog(
-          featureTitle: 'PDF Family Report',
-          details:
-              'Multi-page PDF generation with the visual family tree, member portraits, and relationships will be implemented in the PDF Export stage.',
-        ),
+        onPdfTap: _openPdfExport,
       ),
       const MembersScreen(),
       FamilyTreeScreen(onAddMemberTap: _openAddMember),
-      StagePlaceholderScreen(
-        title: 'Settings',
-        icon: Icons.settings_outlined,
-        headline: 'Offline App Settings',
-        description:
-            'Manage your local device database, review app details, and access backup/PDF tools as each stage is completed.',
-        onReturnHome: () => _selectTab(0),
-        isSettingsTab: true,
+      SettingsScreen(
+        onExportPdf: _openPdfExport,
+        onExportBackup: () => _showStageInfoDialog(
+          featureTitle: 'Export Backup ZIP',
+          details:
+              'Offline ZIP + JSON backup export (including all member photos) will be implemented in Stage 5.',
+        ),
+        onImportBackup: () => _showStageInfoDialog(
+          featureTitle: 'Import Backup ZIP',
+          details:
+              'Offline ZIP validation, duplicate protection, and restore confirmation will be implemented in Stage 5.',
+        ),
       ),
     ];
 

@@ -85,6 +85,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Offline App Settings'), findsOneWidget);
+    expect(find.text('Local Storage Summary'), findsOneWidget);
   });
 }
