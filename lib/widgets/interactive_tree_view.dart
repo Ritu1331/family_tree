@@ -360,7 +360,7 @@ class _InteractiveTreeViewState extends State<InteractiveTreeView> {
       math.max(rowWidth(centerRowCount), rowWidth(childrenRowCount)),
     );
     final canvasW = math.max(maxRowW + pad * 2, 420.0);
-    final canvasH = pad * 2 + cardH * 3 + vGap * 2;
+    const canvasH = pad * 2 + cardH * 3 + vGap * 2;
 
     // Parents row (Y = pad)
     final parentsStartX = (canvasW - rowWidth(parentsRowCount)) / 2;
@@ -378,7 +378,7 @@ class _InteractiveTreeViewState extends State<InteractiveTreeView> {
     ];
 
     // Center row (Focus + Spouses)
-    final centerY = pad + cardH + vGap;
+    const centerY = pad + cardH + vGap;
     final centerStartX = (canvasW - rowWidth(centerRowCount)) / 2;
     final focusRect = Rect.fromLTWH(centerStartX, centerY, cardW, cardH);
 
@@ -395,7 +395,7 @@ class _InteractiveTreeViewState extends State<InteractiveTreeView> {
     }
 
     // Children row
-    final childrenY = centerY + cardH + vGap;
+    const childrenY = centerY + cardH + vGap;
     final childSlots = <_PositionedSlot>[];
     if (children.isNotEmpty) {
       final childStartX = (canvasW - rowWidth(children.length)) / 2;

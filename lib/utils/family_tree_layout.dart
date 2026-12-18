@@ -1,4 +1,3 @@
-import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:ui';
 
@@ -338,7 +337,7 @@ class FamilyTreeLayoutEngine {
     }
 
     // Group children by parent pair (fatherId, motherId) for clean orthogonal buses.
-    final childrenByParentKey = LinkedHashMap<String, List<TreeNodeLayout>>();
+    final childrenByParentKey = <String, List<TreeNodeLayout>>{};
     for (final node in nodes) {
       final fId = node.member.fatherId != null &&
               nodesById.containsKey(node.member.fatherId)
